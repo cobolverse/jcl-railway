@@ -6,7 +6,9 @@ as cars from the yard, a step's condition code turns its signal green or red, an
 says where each car goes next. The picture is drawn by a COBOL program on your GPU, with
 [cobgl](https://github.com/cobolverse/cobgl).
 
-It runs in the browser with no build step. Serve this directory and open it:
+**Try it: [cobolverse.github.io/jcl-railway](https://cobolverse.github.io/jcl-railway/)**
+
+It runs in the browser with no build step. To run it yourself, serve this directory and open it:
 
 ```sh
 python3 -m http.server 8000      # then http://localhost:8000/
