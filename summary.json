@@ -1,0 +1,37 @@
+{
+  "painter": "cobgl",
+  "reason": "",
+  "jobs": [
+    {
+      "id": "FREIGHT",
+      "said": "FREIGHT JOB06758: RC=0004",
+      "banner": "FREIGHT: RC=0004",
+      "duration": 25.133846153846143
+    },
+    {
+      "id": "SMUDGE",
+      "said": "SMUDGE JOB06824: ABEND=S0C7",
+      "banner": "SMUDGE: ABEND=S0C7",
+      "duration": 18.198461538461533
+    },
+    {
+      "id": "BUILD",
+      "said": "BUILD JOB05315: RC=0008",
+      "banner": "BUILD: RC=0008",
+      "duration": 25.891041024694555
+    },
+    {
+      "id": "OUTOFSPC",
+      "said": "LONGTRN JOB07322: ABEND=SD37",
+      "banner": "LONGTRN: ABEND=SD37",
+      "duration": 15.058461538461536
+    },
+    {
+      "id": "LOSTCAR",
+      "said": "LOSTCAR JOB09170: JCL ERROR",
+      "banner": "LOSTCAR: JCL ERROR",
+      "duration": 7.4
+    }
+  ],
+  "errors": []
+}
