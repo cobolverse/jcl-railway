@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JCL Railway: a JCL emulator where every step is a station</title>
+<meta name="description" content="Submit a z/OS job and watch it run as a train: each job step is a station, each data set a freight car, each COND code a signal. The picture is drawn by a COBOL program on your GPU, with cobgl.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230b0f12'/><rect x='1' y='7' width='14' height='2' fill='%234df29e'/><circle cx='4' cy='4' r='2' fill='%2340ff73'/><circle cx='12' cy='4' r='2' fill='%23ff2e2e'/><rect x='3' y='10' width='4' height='3' fill='%234d8ffa'/><rect x='9' y='10' width='4' height='3' fill='%23fab333'/></svg>">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="lamp go"></span><span class="lamp stop"></span>
+    <h1>JCL Railway</h1>
+  </div>
+  <p class="lead">A JCL emulator. Each job step is a station, each data set is a freight car, and each condition code is a signal. Submit a job and watch it run.</p>
+</header>
+
+<main>
+  <section class="board" aria-label="The railway">
+    <div class="panel" id="panel">
+      <canvas id="rail" role="img" aria-label="The job drawn as a railway: stations for steps, cars for data sets"></canvas>
+      <div id="labels" class="labels" aria-hidden="true"></div>
+      <div id="banner" class="banner" role="status"></div>
+      <div id="tip" class="tip" hidden></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="play" type="button" aria-pressed="true">Pause</button>
+      <button class="btn" id="again" type="button">From the start</button>
+      <label class="speed">Speed
+        <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time in the job">
+      <span class="painter" id="painter"></span>
+    </div>
+    <div class="step" id="step" hidden></div>
+  </section>
+
+  <section class="desk">
+    <div class="jcl">
+      <div class="pane-head">
+        <h2>The job</h2>
+        <div class="picks" id="picks" role="group" aria-label="Sample jobs"></div>
+      </div>
+      <p class="blurb" id="blurb"></p>
+      <div class="editor" id="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <textarea id="jcl" spellcheck="false" autocapitalize="characters" aria-label="JCL" wrap="off"></textarea>
+      </div>
+      <div class="submit-row">
+        <button class="btn primary" id="submit" type="button">Submit the job</button>
+        <span class="said" id="said" role="status"></span>
+      </div>
+    </div>
+
+    <div class="out">
+      <div class="pane-head">
+        <h2>Output</h2>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Spool files"></div>
+      </div>
+      <pre class="spool" id="spool" tabindex="0" aria-label="The selected spool file"></pre>
+    </div>
+  </section>
+
+  <section class="yard-sec">
+    <div class="pane-head">
+      <h2>The yard: every data set on the system</h2>
+      <button class="btn small" id="reset" type="button">Put the yard back as it was</button>
+    </div>
+    <div class="yard-grid">
+      <table class="yard" id="yard"><thead><tr><th>Data set</th><th>Kind</th><th>Records</th><th>Volume</th></tr></thead><tbody></tbody></table>
+      <div class="viewer">
+        <div class="viewer-head"><span id="vname">Pick a data set</span><select id="vmember" hidden aria-label="Member"></select><button class="btn small" id="vsave" type="button" hidden>Save it in the yard</button></div>
+        <textarea id="vtext" spellcheck="false" wrap="off" aria-label="The data set's records" readonly></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>What runs</h2>
+    <div class="cols">
+      <div>
+        <h3>The JCL is real</h3>
+        <p>JOB, EXEC and DD, with the converter's rules: continuation cards, symbols from SET and PROC, procedures in-stream and from <code>RAIL.PROCLIB</code> through JCLLIB, overrides like <code>//PROCSTEP.DD</code> and <code>PARM.GO=</code>, backward references like <code>DSN=*.STEP.DD</code>, concatenations, DD * and DD DATA, DUMMY, SYSOUT.</p>
+        <p>Then the initiator's: <code>COND=</code> on EXEC and JOB with EVEN and ONLY, IF/THEN/ELSE with RC, ABEND, ABENDCC and RUN, DISP=(status,normal,abnormal) for NEW, OLD, SHR and MOD with KEEP, CATLG, UNCATLG, DELETE and PASS, temporary <code>&amp;&amp;</code> data sets, SPACE= that can run out, STEPLIB and JOBLIB, TIME=, TYPRUN=SCAN.</p>
+      </div>
+      <div>
+        <h3>The programs are COBOL</h3>
+        <p>A step's program is a load module in a library: COBOL that <a href="https://github.com/cobolverse/cobgl">cobgl</a> compiles to JavaScript when the step starts. A batch program has files, and cobgl has none, so the access method is the railway's: before the program is called its input records are loaded into it, like freight onto a train, and what it writes is unloaded when it returns.</p>
+        <p>The system programs are here too: IEFBR14, IEBGENER, SORT, IDCAMS, and a compiler and binder, so a job can compile, link and go. A blank in a number is a real S0C7.</p>
+      </div>
+      <div>
+        <h3>The picture is COBOL too</h3>
+        <p>Every pixel of the railway is worked out by <a href="src/railway/RAILWAY.cob">RAILWAY.cob</a>, a COBOL program that cobgl compiles to a shader for your GPU. The page only says where the train and the cars are.</p>
+        <ul class="legend">
+          <li><i style="--c:#4d8ffa"></i>A data set that was there</li>
+          <li><i style="--c:#4de085"></i>A new one, cataloged</li>
+          <li><i style="--c:#b873fa"></i>Temporary (&amp;&amp;), passed along</li>
+          <li><i style="--c:#db994d"></i>A library (PDS)</li>
+          <li><i style="--c:#4de0e0"></i>Cards in the JCL (DD *)</li>
+          <li><i style="--c:#f5ebc7"></i>SYSOUT, to the print shed</li>
+          <li><i style="--c:#fa5252"></i>Deleted, to the scrap line</li>
+          <li><i style="--c:#8c8f9e"></i>Kept, not cataloged</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p>JCL Railway is part of <a href="https://github.com/cobolverse">cobolverse</a>. The job log's messages follow z/OS and JES2; the system is a small one that runs in your browser.</p>
+</footer>
+<script type="module" src="site/app.js"></script>
+</body>
+</html>
