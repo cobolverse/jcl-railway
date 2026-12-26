@@ -11,7 +11,8 @@ await mkdir(out, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.cob': 'text/plain', '.cbl': 'text/plain', '.jcl': 'text/plain', '.txt': 'text/plain', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-  try { const body = await readFile(join(root, path.endsWith('/') ? path + 'index.html' : path)); res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }); res.end(body); }
+  const file = join(root, path.endsWith('/') ? path + 'index.html' : path);
+  try { const body = await readFile(file); res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }); res.end(body); }
   catch { res.writeHead(404); res.end('not found'); }
 }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
