@@ -1,0 +1,9 @@
+{
+  "name": "jcl-railway",
+  "version": "0.1.0",
+  "description": "A JCL emulator where each job step is a train station and datasets are freight, drawn in COBOL with cobgl",
+  "type": "module",
+  "private": true,
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=20" }
+}
