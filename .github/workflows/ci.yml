@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The JCL, the COBOL bridge and the sample jobs
+        run: npm test
+      - name: Chromium
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Every sample job in the browser, drawn by RAILWAY.cob
+        run: node test/browser.mjs shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: shots
+      - name: Keep the pictures on the ci-shots branch, to look at without downloading
+        if: always() && github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd shots
+          git init -q -b ci-shots
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "Pictures from ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots
